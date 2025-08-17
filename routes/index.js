@@ -1,6 +1,5 @@
 var express = require("express");
 var router = express.Router();
-const ss = require("simple-statistics");
 
 const userRatings = {
   Alice: { Laptop: 5, Mouse: 3, Keyboard: 4, Monitor: 4, Headphones: 5 },
@@ -18,9 +17,19 @@ const userRatings = {
 function cosineSimilarity(ratings1, ratings2) {
   const commonItems = Object.keys(ratings1).filter((item) => ratings2[item]);
   if (commonItems.length === 0) return 0;
-  const v1 = commonItems.map((item) => ratings1[item]);
-  const v2 = commonItems.map((item) => ratings2[item]);
-  return ss.cosineSimilarity(v1, v2);
+
+  let dotProduct = 0;
+  let mag1 = 0;
+  let mag2 = 0;
+
+  for (let item of commonItems) {
+    const r1 = ratings1[item];
+    const r2 = ratings2[item];
+    dotProduct += r1 * r2;
+    mag1 += r1 * r1;
+    mag2 += r2 * r2;
+  }
+  return dotProduct / (Math.sqrt(mag1) * Math.sqrt(mag2));
 }
 
 function getRecommendations(targetUser, allRatings) {
